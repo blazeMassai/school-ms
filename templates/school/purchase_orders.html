@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% load humanize %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="my-4">
+    <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/">Home</a></li>
+    <li class="breadcrumb-item"><a href="/finance/">Finance dashboard</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Procurement & purchase orders</li>
+    </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2>Procurement & purchase orders</h2>
+        <p class="text-muted">Create orders, approve them and receive goods into inventory.</p>
+    </div>
+    <a class="btn btn-primary" href="/procurement/add/">
+        + New purchase order
+    </a>
+</div>
+
+<form class="mb-3">
+    <select name="status" class="form-select" style="max-width:260px;display:inline-block">
+        <option value="">All statuses</option>
+        <option value="DRAFT" {% if selected_status == "DRAFT" %}selected{% endif %}>Draft</option>
+        <option value="APPROVED" {% if selected_status == "APPROVED" %}selected{% endif %}>Approved</option>
+        <option value="RECEIVED" {% if selected_status == "RECEIVED" %}selected{% endif %}>Received</option>
+        <option value="CANCELLED" {% if selected_status == "CANCELLED" %}selected{% endif %}>Cancelled</option>
+    </select> 
+
+    <button class="btn btn-outline-primary">Filter</button>
+</form>
+
+<div class="card p-3 table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>PO number</th>
+                <th>Supplier</th>
+                <th>Order date</th>
+                <th>Items</th>
+                <th>Order total</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for po in orders %}
+            <tr>
+                <td>{{ po.po_number }}</td>
+                <td>{{ po.supplier }}</td>
+                <td>{{ po.order_date }}</td>
+                <td>
+                    {% for line in po.lines.all %}
+                    {{ line.item.name }} ({{ line.received_quantity }}/{{ line.quantity }})
+                    {% if not forloop.last %}
+                    <br>
+                    {% endif %}
+                    {% endfor %}
+                </td>
+                <td>{{ po.total_amount|floatformat:2 }}</td>
+                <td>
+                    <span class="badge {% if po.status == 'RECEIVED' %}bg-success{% elif po.status == 'APPROVED' %}bg-primary{% elif po.status == 'CANCELLED' %}bg-secondary{% else %}bg-warning text-dark{% endif %}">
+                        {{ po.get_status_display }}
+                    </span>
+                </td>
+                <td>
+                    {% if po.status == "DRAFT" %}
+                    <form method="post" action="/procurement/{{ po.id }}/approve/">
+                        {% csrf_token %}
+                        <button class="btn btn-sm btn-outline-primary">
+                            Approve
+                        </button>
+                    </form>
+                    {% elif po.status == "APPROVED" %}
+                    <form method="post" action="/procurement/{{ po.id }}/receive/" onsubmit="return confirm('Confirm all outstanding goods have been delivered? This updates stock and records procurement expense.');">
+                        {% csrf_token %}
+                        <button class="btn btn-sm btn-success">
+                            Receive goods
+                        </button>
+                    </form>
+                    {% elif po.status == "RECEIVED" %}
+                    <span class="small text-success">
+                        Received {{ po.received_date }}
+                    </span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7">
+                    No purchase orders yet.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p class="small text-muted mt-2">
+    Receiving an approved order adds its quantities to stock and creates one linked procurement expense. This records the cost of goods received; it does not confirm that the supplier invoice has been paid.
+</p>
+{% endblock %}

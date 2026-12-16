@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<nav aria-label="breadcrumb" class="my-4">
+    <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/">Home</a></li>
+    <li class="breadcrumb-item"><a href="/results/">Results</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Examinations & Results</li>
+    </ol>
+</nav>
+
+<div class="d-flex justify-content-between">
+    <div>
+        <h2>{{ exam.school_class }} — {{ exam.name }}</h2>
+        <p class="text-muted">
+            {{ exam.academic_year }} · {{ exam.get_term_display }}
+        </p>
+    </div>
+    <button class="btn btn-outline-secondary h-25" onclick="window.print()">Print report</button>
+</div>
+<div class="card p-3 table-responsive">
+    <table class="table table-bordered table-hover my-3" id="mytable">
+        <thead>
+            <tr>
+                <th>Position</th>
+                <th>Admission no.</th>
+                <th>Student</th>
+                <th>Subject results</th>
+                <th>Total</th>
+                <th>Average</th>
+                <th>Grade</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in report %}
+            <tr>
+                <td>{{ row.position }}</td>
+                <td>{{ row.student.admission_number }}</td>
+                <td>{{ row.student.first_name }} {{ row.student.last_name }}</td>
+                <td>{% for r in row.subjects %}{{ r.subject }}: {{ r.marks }} ({{ r.grade }}){% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
+                <td>{{ row.total|floatformat:1 }}</td>
+                <td>{{ row.average|floatformat:1 }}</td>
+                <td>{{ row.grade }}</td>
+            </tr>
+           
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

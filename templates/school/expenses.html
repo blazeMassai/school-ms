@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% load humanize %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2>Expense management</h2>
+        <p class="text-muted mb-0">Record and review school expenditure.</p>
+    </div>
+    <a class="btn btn-primary" href="/expenses/add/">+ Record expense</a>
+</div>
+
+<div class="card p-3 mb-3">
+    <div class="d-flex justify-content-between">
+        <strong>Filtered expenses total</strong>
+        <strong class="text-danger">TSh {{ total|floatformat:2 }}</strong>
+    </div>
+</div>
+
+<form class="row g-2 mb-3">
+    <div class="col-md-3">
+        <label class="form-label">From</label>
+        <input class="form-control" type="date" name="start" value="{{ start }}">
+    </div>
+    <div class="col-md-3">
+        <label class="form-label">To</label>
+        <input class="form-control" type="date" name="end" value="{{ end }}">
+    </div>
+    <div class="col-md-3">
+        <label class="form-label">Category</label>
+        <select class="form-select" name="category">
+            <option value="">All categories</option>
+            {% for c in categories %}
+            <option value="{{ c.id }}" {% if category_id == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-3 d-flex align-items-end">
+        <button class="btn btn-outline-primary">Filter</button>
+    </div>
+</form>
+
+<div class="card p-3 table-responsive">
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Description</th>
+                <th>Category</th>
+                <th>Paid to</th>
+                <th>Method</th>
+                <th>Reference</th>
+                <th>Amount (TSh)</th>
+                <th>Receipt</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for e in expenses %}
+            <tr>
+                <td>{{ e.expense_date }}</td>
+                <td>{{ e.description }}</td>
+                <td>{{ e.category }}</td>
+                <td>{{ e.paid_to|default:"—" }}</td>
+                <td>{{ e.payment_method }}</td>
+                <td>{{ e.reference|default:"—" }}</td>
+                <td>{{ e.amount|intcomma }}</td>
+                <td>
+                    {% if e.receipt %}
+                    <a href="{{ e.receipt.url }}" target="_blank" rel="noopener">
+                        View
+                    </a>
+                    {% else %}
+                    —
+                    {% endif %}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8">No expenses found. Add expense categories in Administration first.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endblock %}

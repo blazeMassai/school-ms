@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% load crispy_forms_tags %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="my-4">
+    <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/">Home</a></li>
+    <li class="breadcrumb-item"><a href="/finance/">Finance dashboard</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Create purchase order</li>
+    </ol>
+</nav>
+
+<h2>Create purchase order</h2>
+<p class="text-muted">Enter supplier and delivery details, then add at least one inventory item.</p>
+<form method="post" class="card p-4">
+    {% csrf_token %}
+    <h5>Order details</h5>
+    {{ form|crispy }}<hr>
+    <h5>Items</h5>
+    {{ formset.management_form }}{% for line in formset %}
+    <div class="row g-2 border rounded p-3 mb-2">
+        <div class="col">
+            {{ line.item.label_tag }}{{ line.item }}{% if line.item.errors %}
+            <div class="text-danger">{{ line.item.errors }}</div>
+            {% endif %}
+        </div>
+        <div class="col">
+            {{ line.quantity.label_tag }}{{ line.quantity }}{% if line.quantity.errors %}
+            <div class="text-danger">
+                {{ line.quantity.errors }}
+            </div>
+            {% endif %}
+        </div>
+        <div class="col">
+            {{ line.unit_cost.label_tag }}{{ line.unit_cost }}{% if line.unit_cost.errors %}
+            <div class="text-danger">
+                {{ line.unit_cost.errors }}
+            </div>
+            {% endif %}
+        </div>
+        <div class="col">
+            {% if line.DELETE %}
+            {{ line.DELETE }}
+            <label for="{{ line.DELETE.id_for_label }}">
+                Delete
+            </label>
+            {% endif %}{{ line.id }}
+        </div>
+    </div>
+    {% endfor %}
+
+    {% if formset.non_form_errors %}
+    <div class="alert alert-danger">
+        {{ formset.non_form_errors }}
+    </div>
+    {% endif %}
+    <button class="btn btn-primary">
+        Save draft purchase order
+    </button>
+     <a class="btn btn-light" href="/procurement/">
+        Cancel
+    </a>
+</form>
+{% endblock %}

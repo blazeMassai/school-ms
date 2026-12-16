@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Student Profile — {{ student }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb" class="my-4">
+    <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/">Home</a></li>
+    <li class="breadcrumb-item"><a href="/students/">Students</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Student detail</li>
+    </ol>
+</nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+  <div>
+    <a href="{% if user.school_profile.role == 'PARENT' %}/{% else %}{% url 'student_list' %}{% endif %}" class="text-decoration-none">← Back</a>
+    <h2 class="mt-2 mb-1">{{ student.first_name }} {% if student.middle_name %}{{ student.middle_name }} {% endif %}{{ student.last_name }}</h2>
+    <div class="text-muted">Admission No: {{ student.admission_number }} · {{ student.school_class }}</div>
+  </div>
+  <span class="badge {% if student.active %}bg-success{% else %}bg-secondary{% endif %} fs-6">{{ student.active|yesno:"Active,Inactive" }}</span>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-lg-3"><div class="card p-3 h-100"><div class="text-muted small">Class</div><div class="fs-5 fw-semibold">{{ student.school_class }}</div></div></div>
+  <div class="col-sm-6 col-lg-3"><div class="card p-3 h-100"><div class="text-muted small">Results recorded</div><div class="fs-5 fw-semibold">{{ result_count }}</div></div></div>
+  {% if show_fees %}
+  <div class="col-sm-6 col-lg-3"><div class="card p-3 h-100"><div class="text-muted small">Total fees paid (TSh)</div><div class="fs-5 fw-semibold text-success">{{ total_paid|floatformat:2 }}</div></div></div>
+  <div class="col-sm-6 col-lg-3"><div class="card p-3 h-100"><div class="text-muted small">Outstanding (TSh)</div><div class="fs-5 fw-semibold text-danger">{{ total_balance|floatformat:2 }}</div></div></div>
+  {% else %}
+  <div class="col-sm-6 col-lg-3"><div class="card p-3 h-100"><div class="text-muted small">Overall average</div><div class="fs-5 fw-semibold">{% if result_average != None %}{{ result_average|floatformat:2 }}%{% else %}—{% endif %}</div></div></div>
+  {% endif %}
+</div>
+
+<ul class="nav nav-tabs flex-nowrap overflow-auto mb-0" id="studentProfileTabs" role="tablist">
+  <li class="nav-item" role="presentation"><button class="nav-link active text-nowrap" id="personal-tab" data-bs-toggle="tab" data-bs-target="#personal-pane" type="button" role="tab" aria-controls="personal-pane" aria-selected="true">Personal Details</button></li>
+  {% if show_fees %}<li class="nav-item" role="presentation"><button class="nav-link text-nowrap" id="fees-tab" data-bs-toggle="tab" data-bs-target="#fees-pane" type="button" role="tab" aria-controls="fees-pane" aria-selected="false">School Fees & Payments</button></li>{% endif %}
+  <li class="nav-item" role="presentation"><button class="nav-link text-nowrap" id="results-tab" data-bs-toggle="tab" data-bs-target="#results-pane" type="button" role="tab" aria-controls="results-pane" aria-selected="false">Academic Results</button></li>
+</ul>
+
+<div class="tab-content card rounded-top-0 p-3 p-md-4" id="studentProfileTabContent">
+  <div class="tab-pane fade show active" id="personal-pane" role="tabpanel" aria-labelledby="personal-tab" tabindex="0">
+    <div class="d-flex justify-content-between align-items-center mb-3"><h5 class="mb-0">Student information</h5><span class="text-muted small">Registered {{ student.enrolled_on|date:"d M Y" }}</span></div>
+    <div class="row g-3">
+      <div class="col-md-4"><div class="small text-muted">Admission number</div><div class="fw-semibold">{{ student.admission_number }}</div></div>
+      <div class="col-md-4"><div class="small text-muted">Full name</div><div class="fw-semibold">{{ student.first_name }} {% if student.middle_name %}{{ student.middle_name }} {% endif %}{{ student.last_name }}</div></div>
+      <div class="col-md-4"><div class="small text-muted">Gender</div><div class="fw-semibold">{{ student.get_gender_display }}</div></div>
+      <div class="col-md-4"><div class="small text-muted">Date of birth</div><div class="fw-semibold">{{ student.date_of_birth|date:"d M Y"|default:"Not provided" }}</div></div>
+      <div class="col-md-4"><div class="small text-muted">Class</div><div class="fw-semibold">{{ student.school_class }}</div></div>
+      <div class="col-md-4"><div class="small text-muted">Enrollment date</div><div class="fw-semibold">{{ student.enrolled_on|date:"d M Y" }}</div></div>
+      <div class="col-md-4"><div class="small text-muted">Parent / Guardian</div><div class="fw-semibold">{{ student.guardian_name|default:"Not provided" }}</div></div>
+      <div class="col-md-4"><div class="small text-muted">Guardian phone</div><div class="fw-semibold">{{ student.guardian_phone|default:"Not provided" }}</div></div>
+      <div class="col-md-4"><div class="small text-muted">Address</div><div class="fw-semibold">{{ student.address|default:"Not provided"|linebreaksbr }}</div></div>
+    </div>
+  </div>
+
+  {% if show_fees %}
+  <div class="tab-pane fade" id="fees-pane" role="tabpanel" aria-labelledby="fees-tab" tabindex="0">
+    <div class="row g-3 mb-4">
+      <div class="col-md-4"><div class="p-3 bg-light rounded"><div class="small text-muted">Total charged (TSh)</div><div class="fs-5 fw-bold">{{ total_due|floatformat:2 }}</div></div></div>
+      <div class="col-md-4"><div class="p-3 bg-light rounded"><div class="small text-muted">Total paid (TSh)</div><div class="fs-5 fw-bold text-success">{{ total_paid|floatformat:2 }}</div></div></div>
+      <div class="col-md-4"><div class="p-3 bg-light rounded"><div class="small text-muted">Total outstanding (TSh)</div><div class="fs-5 fw-bold text-danger">{{ total_balance|floatformat:2 }}</div></div></div>
+    </div>
+    {% for charge in charges %}
+      <div class="border rounded p-3 mb-3">
+        <div class="d-flex flex-wrap justify-content-between gap-2 mb-2"><h6 class="mb-0">Academic year {{ charge.academic_year }}</h6><span class="badge {% if charge.balance <= 0 %}bg-success{% else %}bg-warning text-dark{% endif %}">{% if charge.balance <= 0 %}Fully paid{% else %}Balance outstanding{% endif %}</span></div>
+        <div class="row small mb-3"><div class="col-md-4">Annual fee: <strong>{{ charge.amount_due|floatformat:2 }}</strong></div><div class="col-md-4">Paid: <strong class="text-success">{{ charge.amount_paid|floatformat:2 }}</strong></div><div class="col-md-4">Balance: <strong class="text-danger">{{ charge.balance|floatformat:2 }}</strong></div></div>
+        <div class="table-responsive"><table class="table table-sm table-striped align-middle mb-0"><thead><tr><th>Payment date</th><th>Amount (TSh)</th><th>Method</th><th>Receipt / Reference</th><th>Received by</th><th>Notes</th></tr></thead><tbody>
+          {% for payment in charge.payment_history %}<tr><td>{{ payment.payment_date|date:"d M Y" }}</td><td>{{ payment.amount|floatformat:2 }}</td><td>{{ payment.method }}</td><td>{{ payment.reference|default:"—" }}</td><td>{{ payment.received_by|default:"—" }}</td><td>{{ payment.notes|default:"—" }}</td></tr>{% empty %}<tr><td colspan="6" class="text-muted">No payments recorded for this year.</td></tr>{% endfor %}
+        </tbody></table></div>
+      </div>
+    {% empty %}<div class="alert alert-info mb-0">No school fee accounts have been created for this student yet.</div>{% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="tab-pane fade" id="results-pane" role="tabpanel" aria-labelledby="results-tab" tabindex="0">
+    <div class="d-flex justify-content-between align-items-center mb-3"><h5 class="mb-0">Examination history</h5><span class="text-muted small">Overall average: {% if result_average != None %}{{ result_average|floatformat:2 }}%{% else %}—{% endif %}</span></div>
+    <div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>Academic year</th><th>Examination</th><th>Term</th><th>Subject</th><th>Marks</th><th>Grade</th><th>Remarks</th></tr></thead><tbody>
+      {% for result in results %}<tr><td>{{ result.examination.academic_year }}</td><td>{{ result.examination.name }}</td><td>{{ result.examination.get_term_display }}</td><td>{{ result.subject }}</td><td>{{ result.marks|floatformat:2 }}</td><td><span class="badge bg-primary">{{ result.grade }}</span></td><td>{{ result.remarks|default:"—" }}</td></tr>{% empty %}<tr><td colspan="7" class="text-muted">No examination results have been recorded for this student.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </div>
+</div>
+{% endblock %}

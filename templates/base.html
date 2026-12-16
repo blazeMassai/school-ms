@@ -1,0 +1,170 @@
+<!doctype html>{% load static %} 
+<html lang="en"> 
+    <head> 
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1"> 
+        <title>{% block title %}LARS IMS{% endblock %}</title>
+        <link rel="stylesheet" href="{% static 'assets/css/font/bootstrap-icons.min.css' %}">
+        <link rel="stylesheet" href="{% static 'assets/css/jquery.dataTables.min.css' %}">
+        <link rel="stylesheet" href="{% static 'assets/css/dataTables.bootstrap5.min.css' %}">
+        <link rel="stylesheet" href="{% static 'assets/css/buttons.bootstrap5.min.css' %}">
+        <link rel="stylesheet" href="{% static 'assets/css/custom.css' %}">
+        <link rel="stylesheet" href="{% static 'assets/css/style.css' %}">
+
+    </head>
+    
+    <body  id="homePage" class="bg-gray-100">
+        <a id="button"></a>
+        {% include 'partials/_navbar.html' %}
+
+        <!-- Back to top button -->        
+
+        <button
+            type="button"
+            class="btn btn-quaternary btn-floating btn-lg"
+            id="btn-back-to-top">
+            <i class="bi bi-arrow-up"></i>
+        </button>
+
+        <div class="container p-5">      
+
+                    {% if messages %}{% for message in messages %}
+                    <div class="alert alert-success alert-dismissible fade show">{{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    {% endfor %}{% endif %}
+                    {% block content %}{% endblock %}               
+
+        </div>
+
+	<!-- Footer -->
+   {% include 'partials/_footer.html' %}
+
+
+<!--<script src="assets/dist/js/jquery-3.7.0.min.js"></script>-->
+<script src="{% static 'assets/js/jquery-2.2.4.min.js' %}"></script>
+<script src="{% static 'assets/js/main.js' %}"></script>
+<script src="{% static 'assets/dist/js/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'assets/dist/js/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'assets/dist/js/dataTables.bootstrap5.min.js' %}"></script>
+<script src="{% static 'assets/dist/js/dataTables.buttons.min.js' %}"></script>
+<script src="{% static 'assets/dist/js/buttons.bootstrap5.min.js' %}"></script>
+<script src="{% static 'assets/js/main.js' %}"></script>
+
+<script src="{% static 'assets/js/jszip.min.js' %}"></script>
+<!--<script src="assets/js/dataTables.buttons.min.js"></script>-->
+<script src="{% static 'assets/js/pdfmake.min.js' %}"></script>
+<script src="{% static 'assets/js/buttons.html5.min.js' %}"></script>
+<script src="{% static 'assets/js/dataTables.select.min.js' %}"></script>
+<script src="{% static 'assets/js/vfs_fonts.js' %}"></script>
+<!--<script src="assets/js/buttons.bootstrap4.min.js"></script>-->
+<script src="{% static 'assets/js/buttons.print.min.js' %}"></script>
+
+<script>
+    $(document).ready(function() {
+        $('#mytable').dataTable( {
+            // responsive: true,
+
+
+            dom: 'Bfrtip',
+            buttons: [
+                'pageLength',
+                'copyHtml5',
+                'excelHtml5',
+                'csvHtml5',
+                'pdfHtml5',
+                'print',
+
+            ],
+            "lengthMenu": [ [10, 25, 50, -1], [10, 25, 50, "All"] ],
+            // orientation: 'landscape',
+
+            // Naanza footer sum
+
+            // "footerCallback": function ( row, data, start, end, display ) {
+            //     var api = this.api(), data;
+
+                // Remove the formatting to get integer data for summation
+                // var intVal = function ( i ) {
+                //     return typeof i === 'string' ?
+                //         i.replace(/[\$,]/g, '')*1 :
+                //         typeof i === 'number' ?
+                //             i : 0;
+                // };
+
+                // Total over all pages
+                // total = api
+                //     .column( 5 )
+                //     .data()
+                //     .reduce( function (a, b) {
+                //         return intVal(a) + intVal(b);
+                //     }, 0 );
+
+                // Total over this page
+                // pageTotal = api
+                //     .column( 5, { page: 'current'} )
+                //     .data()
+                //     .reduce( function (a, b) {
+                //         return intVal(a) + intVal(b);
+                //     }, 0 );
+
+                // Update footer
+                // $( api.column( 5 ).footer() ).html(
+                //     '$'+pageTotal +' ( $'+ total +' total)'
+                // );
+            // }
+
+            //end footer sum
+
+        } );
+
+    } );
+
+</script>
+
+<script>
+
+    //initialise scroll spy
+
+
+    function exportTableToExcel(tableID, filename = ''){
+        var downloadLink;
+        var dataType = 'application/vnd.ms-excel';
+        var tableSelect = document.getElementById(tableID);
+        var tableHTML = tableSelect.outerHTML.replace(/ /g, '%20');
+
+        // Specify file name
+        filename = filename?filename+'.xls':'excel_data.xls';
+
+        // Create download link element
+        downloadLink = document.createElement("a");
+
+        document.body.appendChild(downloadLink);
+
+        if(navigator.msSaveOrOpenBlob){
+            var blob = new Blob(['\ufeff', tableHTML], {
+                type: dataType
+            });
+            navigator.msSaveOrOpenBlob( blob, filename);
+        }else{
+            // Create a link to the file
+            downloadLink.href = 'data:' + dataType + ', ' + tableHTML;
+
+            // Setting the file name
+            downloadLink.download = filename;
+
+            //triggering the function
+            downloadLink.click();
+        }
+    }
+
+</script>
+
+
+
+
+</body>
+
+{{script | safe}}
+
+</html>

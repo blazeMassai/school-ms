@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="my-4">
+    <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/">Home</a></li>
+    <li class="breadcrumb-item"><a href="/students/">Students</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Teacher dashboard</li>
+    </ol>
+</nav>
+
+<h2>Teacher dashboard</h2>
+<p class="text-muted">Your assigned classes and examinations.</p>
+<div class="card p-3 mb-3">
+    <h5>My class assignments</h5>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Class</th>
+                <th>Subject</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for a in assignments %}
+            <tr>
+                <td>{{ a.school_class }}</td>
+                <td>{{ a.subject|default:"All subjects" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="2">No classes assigned yet. Ask the headteacher to assign your classes.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<div class="card p-3">
+    <h5>Examinations</h5>
+    <table  class="table table-bordered table-hover my-3" id="mytable">
+        <thead>
+            <tr>
+                <th>Exam</th>
+                <th>Class</th>
+                <th>Year</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for e in exams %}
+            <tr>
+                <td>{{ e.name }}</td>
+                <td>{{ e.school_class }}</td>
+                <td>{{ e.academic_year }}</td>
+                <td><a href="/results/examination/{{ e.id }}/">Report</a> · <a href="/results/examination/{{ e.id }}/enter/">Enter marks</a></td>
+            </tr>
+           
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

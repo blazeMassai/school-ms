@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% load humanize %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="my-4">
+    <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/">Home</a></li>
+    <li class="breadcrumb-item"><a href="/finance/">Finance dashboard</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Inventory management</li>
+    </ol>
+</nav>
+
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2>Inventory management</h2>
+        <p class="text-muted mb-0">Monitor school supplies, equipment and stock movements.</p>
+    </div>
+    <div>
+        <a class="btn btn-outline-primary" href="/inventory/movement/add/">Record stock movement</a> <a class="btn btn-primary" href="/inventory/add/">+ Add item</a>
+    </div>
+</div>
+
+<form class="row g-2 mb-3">
+    <div class="col-md-4">
+        <input class="form-control" name="q" value="{{ q }}" placeholder="Search item or SKU">
+    </div>
+    <div class="col-md-3">
+        <select class="form-select" name="category">
+            <option value="">All categories</option>
+            {% for c in categories %}
+            <option value="{{ c.id }}" {% if category_id == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <select class="form-select" name="low">
+            <option value="">All stock levels</option><option value="1" {% if low %}selected{% endif %}>Low stock only</option>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <button class="btn btn-outline-primary">Filter</button>
+    </div>
+</form>
+
+<div class="card p-3 table-responsive">
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>SKU</th>
+                <th>Item</th>
+                <th>Category</th>
+                <th>Quantity</th>
+                <th>Reorder level</th>
+                <th>Unit cost (TSh)</th>
+                <th>Stock value (TSh)</th>
+                <th>Location</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>{{ item.sku }}</td>
+                <td>{{ item.name }}{% if item.is_fixed_asset %}<span class="badge bg-secondary ms-1">Asset</span>{% endif %}</td>
+                <td>{{ item.category }}</td>
+                <td>{{ item.quantity_on_hand }} {{ item.unit }}</td>
+                <td>{{ item.reorder_level }}</td>
+                <td>{{ item.unit_cost|intcomma }}</td>
+                <td>{{ item.stock_value|intcomma }}</td>
+                <td>{{ item.location|default:"—" }}</td>
+                <td>
+                    {% if item.is_low_stock %}
+                    <span class="badge bg-danger">Reorder</span>
+                    {% else %}
+                    <span class="badge bg-success">OK</span>
+                    {% endif %}
+                </td>
+                <td><a href="/inventory/{{ item.id }}/movements/">History</a></td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="10">No inventory items found. Add an inventory category in Administration, then register an item.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p class="small text-muted mt-2">Stock quantities change only when you record a receipt, issue or adjustment. Movements are retained as an audit trail.</p>{% endblock %}

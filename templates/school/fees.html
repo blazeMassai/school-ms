@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% load humanize %}
+
+{% block content %}
+
+<nav aria-label="breadcrumb" class="my-4">
+    <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/">Home</a></li>
+    <li class="breadcrumb-item"><a href="/finance/">Finance dashboard</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Fees</li>
+    </ol>
+</nav>
+
+<h2>Fees & payments</h2>
+<p class="text-muted">Annual fee accounts, instalments and outstanding balances.</p>
+<div class="card p-3 mb-3">
+    <h5>Create annual fee accounts</h5>
+    <form method="post" action="/fees/charge/" class="row g-2">
+        {% csrf_token %}
+        <div class="col-md-4">
+            <select name="year" class="form-select" required>
+                <option value="">Select academic year</option>{% for y in years %}<option value="{{ y.id }}">{{ y.name }}</option>{% endfor %}
+            </select></div><div class="col-md-4">
+            <select name="school_class" class="form-select"><option value="">All classes</option>{% for c in classes %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4">
+            <button class="btn btn-tertiary">Create accounts from class annual fees</button>
+        </div>
+    </form>
+    
+    <small class="text-muted">Set each class annual fee under Administration → Classes & fees setup before creating accounts.</small>
+</div>
+
+<form class="row g-2 mb-3">
+    <div class="col-md-3">
+        <select name="year" class="form-select">
+            <option value="">All years</option>{% for y in years %}
+            <option value="{{ y.id }}" {% if year_id == y.id|stringformat:"s" %}selected{% endif %}>{{ y.name }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select name="class" class="form-select">
+            <option value="">All classes</option>{% for c in classes %}
+            <option value="{{ c.id }}" {% if class_id == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+        </select></div><div class="col">
+            <button class="btn btn-outline-tertiary">Filter</button>
+        </div>
+</form>
+
+<div class="card p-3 table-responsive">
+    <table class="table table-bordered table-hover my-3" id="mytable">
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Class</th>
+                <th>Year</th>
+                <th>Annual fee</th>
+                <th>Paid</th>
+                <th>Balance</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>{% for c in charges %}
+            <tr>
+                <td>{{ c.student }}</td>
+                <td>{{ c.student.school_class }}</td>
+                <td>{{ c.academic_year }}</td>
+                <td>{{ c.amount_due|intcomma }}</td>
+                <td class="text-success">{{ c.amount_paid|intcomma }}</td>
+                <td class="text-danger">{{ c.balance|intcomma }}</td>
+                <td>
+                    {% if c.balance > 0 %}
+                    <a class="btn btn-sm btn-outline-tertiary" href="/fees/{{ c.id }}/pay/">Record payment</a>
+                    {% else %}
+                    <span class="badge bg-success">Paid</span>
+                    {% endif %}
+                </td>
+            </tr>
+           
+            {% endfor %}
+        </tbody>
+    </table>
+</div>{% endblock %}
