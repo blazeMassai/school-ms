@@ -40,11 +40,30 @@ def dashboard(request):
 @role_required("HEADTEACHER","MANAGER")
 def headteacher_dashboard(request):
     year = AcademicYear.objects.filter(is_current=True).first()
+    selected_year = int(year.name) if year and str(year.name).isdigit() else timezone.localdate().year
+    start_date, end_date = date(selected_year, 1, 1), date(selected_year, 12, 31)
     charges = FeeCharge.objects.filter(academic_year=year) if year else FeeCharge.objects.none()
-    context = {"student_count": Student.objects.filter(active=True).count(), "class_count": SchoolClass.objects.count(), "year": year,
-        "due": sum((c.amount_due for c in charges), start=0), "paid": sum((c.amount_paid for c in charges), start=0),
+    fees_collected = FeePayment.objects.filter(payment_date__range=(start_date, end_date)).aggregate(total=Sum("amount"))["total"] or 0
+    other_income = OtherIncome.objects.filter(income_date__range=(start_date, end_date)).aggregate(total=Sum("amount"))["total"] or 0
+    expenses = Expense.objects.filter(expense_date__range=(start_date, end_date)).aggregate(total=Sum("amount"))["total"] or 0
+    inventory_items = InventoryItem.objects.filter(active=True)
+    inventory_value = sum((item.stock_value for item in inventory_items), start=0)
+    total_income = fees_collected + other_income
+    context = {
+        "student_count": Student.objects.filter(active=True).count(), "class_count": SchoolClass.objects.count(),
+        "year": year, "reporting_year": selected_year,
+        "due": sum((c.amount_due for c in charges), start=0),
+        "paid": sum((c.amount_paid for c in charges), start=0),
         "balance": sum((c.balance for c in charges), start=0),
-        "recent_payments": FeePayment.objects.select_related("charge__student").order_by("-payment_date")[:8]}
+        "fees_collected": fees_collected, "other_income": other_income,
+        "total_income": total_income, "expense_total": expenses,
+        "net_position": total_income - expenses,
+        "inventory_count": inventory_items.count(),
+        "inventory_value": inventory_value,
+        "low_stock_count": sum(1 for item in inventory_items if item.is_low_stock),
+        "purchase_orders_open": PurchaseOrder.objects.filter(status__in=["DRAFT", "APPROVED"]).count(),
+        "recent_payments": FeePayment.objects.select_related("charge__student").order_by("-payment_date")[:8],
+    }
     return render(request, "school/dashboard.html", context)
 
 @role_required("TEACHER","MANAGER")
@@ -215,7 +234,7 @@ def enter_result(request, exam_id):
         result = form.save(commit=False); result.examination = exam
         Result.objects.update_or_create(examination=exam, student=result.student, subject=result.subject,
                                         defaults={"marks": result.marks, "remarks": result.remarks})
-        messages.success(request, "Result saved."); return redirect("examination_report", exam_id=exam.id)
+        messages.success(request, "Result saved. You can enter the next student or subject result."); return redirect("enter_result", exam_id=exam.id)
     return render(request, "school/form.html", {"form": form, "heading": f"Enter result — {exam}"})
 
 # finance and inventory

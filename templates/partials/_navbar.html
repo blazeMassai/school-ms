@@ -66,12 +66,7 @@
                             <li>
                                 <a class="dropdown-item" href="/income/">Other Income </a>
                             </li>
-                            <li>
-                                <a href="/admin/school/schoolclass/" class="dropdown-item">Classes & Fees Setup</a>
-                            </li>
-                            <li>
-                                <a href="/admin/" class="dropdown-item">Administration</a>
-                            </li>                                              
+                                                             
                         </ul>
                     </li>
 
@@ -122,16 +117,63 @@
                             <li>
                                 <a class="dropdown-item" href="/income/">Other Income </a>
                             </li>
-                            <li>
-                                <a href="/admin/school/schoolclass/" class="dropdown-item">Classes & Fees Setup</a>
-                            </li>
-                            <li>
-                                <a href="/admin/" class="dropdown-item">Administration</a>
-                            </li>    
                             
                         </ul>
                     </li>
                     {% endif %}
+
+                    
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle " href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Settings
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li>
+                                <a href="/settings/school-classes/" class="dropdown-item">School classes</a>
+                            </li>                         
+                           
+                            {% if user.school_profile.role == "HEADTEACHER" %}
+                            <li>
+                                <a class="dropdown-item" href="/settings/academic-years/">Academic years</a>
+                            </li>
+                            
+                            <li>
+                                <a class="dropdown-item" href="/settings/examinations/" class="nav-link">Examinations</a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="/settings/teacher-assignments/">Teacher assignments </a>
+                            </li>
+                            {% endif %}
+
+                            {% if user.school_profile.role == "BURSAR" %}
+                            
+                            <li>
+                                <a class="dropdown-item" href="/settings/expense-categories/">Expense categories </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="/settings/inventory-categories/">Inventory categories </a>
+                            </li>
+                            
+                            
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="/settings/other-income-categories/">Other income categories</a></li>
+                            
+                            {% endif %}
+
+                            {% if user.is_superuser %}
+                            
+                            <li>
+                                <a href="/settings/users/" class="dropdown-item">System users</a>
+                            </li>
+                            <li>
+                                <a href="/settings/user-profiles/" class="dropdown-item">User profiles</a>
+                            </li> 
+                            {% endif %}  
+               
+                            
+                        </ul>
+                    </li>
+                   
 
                      
 

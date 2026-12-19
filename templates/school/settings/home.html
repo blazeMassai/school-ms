@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Settings | School Manager{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div><h2 class="mb-1">Settings</h2><p class="text-muted mb-0">Manage the core configuration of your school system.</p></div>
+</div>
+<div class="row g-3">
+  {% for key, title, description in sections %}
+  <div class="col-sm-6 col-xl-4">
+    <div class="card h-100 p-3">
+      <h5>{{ title }}</h5><p class="text-muted flex-grow-1">{{ description }}</p>
+      <a class="btn btn-outline-primary align-self-start" href="{% url 'settings_list' key %}">Manage {{ title|lower }}</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

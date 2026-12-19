@@ -1,65 +1,43 @@
 {% extends "base.html" %}
-
-{% load crispy_forms_tags %}
-
+{% block title %}Create purchase order | School Manager{% endblock %}
 {% block content %}
-<nav aria-label="breadcrumb" class="my-4">
-    <ol class="breadcrumb">
-    <li class="breadcrumb-item"><a href="/">Home</a></li>
-    <li class="breadcrumb-item"><a href="/finance/">Finance dashboard</a></li>
-    <li class="breadcrumb-item active" aria-current="page">Create purchase order</li>
-    </ol>
-</nav>
-
-<h2>Create purchase order</h2>
-<p class="text-muted">Enter supplier and delivery details, then add at least one inventory item.</p>
-<form method="post" class="card p-4">
-    {% csrf_token %}
-    <h5>Order details</h5>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div><h2 class="mb-1">Create purchase order</h2><p class="text-muted mb-0">Prepare a supplier order and list the inventory items required.</p></div>
+  <a class="btn btn-outline-secondary" href="{% url 'purchase_order_list' %}">← Back to procurement</a>
+</div>
+<form method="post" class="needs-validation" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+  {% if formset.non_form_errors %}<div class="alert alert-danger">{{ formset.non_form_errors }}</div>{% endif %}
+  <div class="card p-4 mb-4">
     {{ form|crispy }}<hr>
-    <h5>Items</h5>
-    {{ formset.management_form }}{% for line in formset %}
-    <div class="row g-2 border rounded p-3 mb-2">
-        <div class="col">
-            {{ line.item.label_tag }}{{ line.item }}{% if line.item.errors %}
-            <div class="text-danger">{{ line.item.errors }}</div>
-            {% endif %}
-        </div>
-        <div class="col">
-            {{ line.quantity.label_tag }}{{ line.quantity }}{% if line.quantity.errors %}
-            <div class="text-danger">
-                {{ line.quantity.errors }}
-            </div>
-            {% endif %}
-        </div>
-        <div class="col">
-            {{ line.unit_cost.label_tag }}{{ line.unit_cost }}{% if line.unit_cost.errors %}
-            <div class="text-danger">
-                {{ line.unit_cost.errors }}
-            </div>
-            {% endif %}
-        </div>
-        <div class="col">
-            {% if line.DELETE %}
-            {{ line.DELETE }}
-            <label for="{{ line.DELETE.id_for_label }}">
-                Delete
-            </label>
-            {% endif %}{{ line.id }}
-        </div>
+  </div>
+  
+  <div class="card p-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div class="d-flex align-items-center gap-2"><span class="badge text-bg-primary">2</span><h5 class="mb-0">Items to purchase</h5></div>
+      <span class="text-muted small">Enter the quantity and estimated unit cost for each item.</span>
     </div>
+    {{ formset.management_form }}
+    {% for line in formset %}
+      {% for hidden in line.hidden_fields %}{{ hidden }}{% endfor %}
+      <div class="row g-3 align-items-end border rounded-3 p-3 mb-3 bg-light">
+        {% for field in line.visible_fields %}
+          {% if field.name == "DELETE" %}
+            <div class="col-md-2"><div class="form-check mb-2">{{ field }}<label class="form-check-label" for="{{ field.id_for_label }}">Remove row</label></div></div>
+          {% else %}
+            <div class="{% if field.name == 'item' %}col-md-6{% else %}col-md-3{% endif %}">
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+            </div>
+          {% endif %}
+        {% endfor %}
+        {% if line.non_field_errors %}<div class="col-12 text-danger">{{ line.non_field_errors }}</div>{% endif %}
+      </div>
     {% endfor %}
-
-    {% if formset.non_form_errors %}
-    <div class="alert alert-danger">
-        {{ formset.non_form_errors }}
-    </div>
-    {% endif %}
-    <button class="btn btn-primary">
-        Save draft purchase order
-    </button>
-     <a class="btn btn-light" href="/procurement/">
-        Cancel
-    </a>
+    <div class="alert alert-info mb-0"><strong>Note:</strong> Saving creates a draft purchase order. The inventory and expense records are updated only after an approved order is received.</div>
+  </div>
+  <div class="d-flex flex-wrap gap-2"><button type="submit" class="btn btn-primary btn-lg">Save draft purchase order</button><a class="btn btn-light btn-lg" href="{% url 'purchase_order_list' %}">Cancel</a></div>
 </form>
 {% endblock %}

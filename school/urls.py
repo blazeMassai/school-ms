@@ -1,7 +1,12 @@
 from django.urls import path
 from . import views
+from . import settings_views
 urlpatterns = [
     path("", views.dashboard, name="dashboard"),
+    path("settings/", settings_views.settings_home, name="settings_home"),
+    path("settings/<slug:model_key>/", settings_views.settings_list, name="settings_list"),
+    path("settings/<slug:model_key>/add/", settings_views.settings_create, name="settings_create"),
+    path("settings/<slug:model_key>/<int:pk>/edit/", settings_views.settings_update, name="settings_update"),
     path("students/", views.student_list, name="student_list"),
     path("students/add/", views.student_add, name="student_add"),
     path("students/<int:student_id>/", views.student_detail, name="student_detail"),
