@@ -25,6 +25,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     'django_session_timeout.middleware.SessionTimeoutMiddleware',
+    "school.audit_context.AuditRequestMiddleware"
 ]
 ROOT_URLCONF = "school_project.urls"
 TEMPLATES = [{

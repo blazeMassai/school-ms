@@ -1,5 +1,9 @@
 {% extends "base.html" %}
 
+{% block title %} | Expenses{% endblock %}
+
+{% load humanize %}
+
 {% load humanize %}
 
 {% block content %}
@@ -8,13 +12,13 @@
         <h2>Expense management</h2>
         <p class="text-muted mb-0">Record and review school expenditure.</p>
     </div>
-    <a class="btn btn-primary" href="/expenses/add/">+ Record expense</a>
+    <a class="btn btn-tertiary" href="/expenses/add/">+ Record expense</a>
 </div>
 
 <div class="card p-3 mb-3">
     <div class="d-flex justify-content-between">
         <strong>Filtered expenses total</strong>
-        <strong class="text-danger">TSh {{ total|floatformat:2 }}</strong>
+        <strong class="text-danger">TSh {{ total|intcomma }}</strong>
     </div>
 </div>
 

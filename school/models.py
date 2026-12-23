@@ -271,3 +271,36 @@ class PurchaseOrderLine(models.Model):
             errors["unit_cost"] = "Unit cost cannot be negative."
         if errors: raise ValidationError(errors)
     class Meta: ordering = ["id"]
+
+
+class AuditLog(models.Model):
+    """Append-only record of important changes made in the school system."""
+    ACTIONS = [("CREATE", "Created"), ("UPDATE", "Updated"), ("DELETE", "Deleted")]
+    timestamp = models.DateTimeField(auto_now_add=True, db_index=True)
+    actor = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL, related_name="school_audit_events")
+    actor_username = models.CharField(max_length=150, blank=True)
+    action = models.CharField(max_length=10, choices=ACTIONS, db_index=True)
+    model_name = models.CharField(max_length=100, db_index=True)
+    object_id = models.CharField(max_length=100, blank=True, db_index=True)
+    object_repr = models.CharField(max_length=255, blank=True)
+    changes = models.JSONField(default=dict, blank=True)
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+    request_path = models.CharField(max_length=500, blank=True)
+
+    class Meta:
+        ordering = ["-timestamp", "-id"]
+        verbose_name = "Audit log entry"
+        verbose_name_plural = "Audit log entries"
+
+    def __str__(self):
+        return f"{self.timestamp:%Y-%m-%d %H:%M} — {self.actor_username or 'System'} — {self.action} {self.model_name}"
+
+    def save(self, *args, **kwargs):
+        from django.core.exceptions import ValidationError
+        if self.pk:
+            raise ValidationError("Audit entries cannot be edited.")
+        return super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        from django.core.exceptions import ValidationError
+        raise ValidationError("Audit entries cannot be deleted.")

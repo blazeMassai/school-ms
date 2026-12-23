@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% block title %} | {{ heading }}{% endblock %}
 {% load crispy_forms_tags %}
 {% load static %}
 
@@ -7,7 +8,7 @@
 <nav aria-label="breadcrumb" class="my-4">
     <ol class="breadcrumb">
     <li class="breadcrumb-item"><a href="/">Home</a></li>
-    <li class="breadcrumb-item active" aria-current="page">Form</li>
+    <li class="breadcrumb-item active" aria-current="page">{{ heading }} form</li>
     </ol>
 </nav>
 

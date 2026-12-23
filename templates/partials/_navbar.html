@@ -30,13 +30,14 @@
                             <li class="nav-item">
                                 <a href="/results/" class="dropdown-item">Exams & results</a>
                             </li>
-                            
+                            {% if user.is_superuser %}
                             <li>
                                 <a href="/admin/school/schoolclass/" class="dropdown-item">Classes & Fees Setup</a>
                             </li>
                             <li>
                                 <a href="/admin/" class="dropdown-item">Administration</a>
-                            </li>                                              
+                            </li>   
+                            {% endif %}                                           
                         </ul>
                     </li>
 
@@ -122,15 +123,29 @@
                     </li>
                     {% endif %}
 
-                    
+                    {% if user.is_superuser or user.school_profile.role == "HEADTEACHER" or user.school_profile.role == "BURSAR" %}
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle " href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                             Settings
                         </a>
                         <ul class="dropdown-menu">
+                            {% if user.is_superuser %}
+
+                            <li>
+                                <a href="/settings" class="dropdown-item">Settings dashboard</a>
+                            </li> 
+                            <li>
+                                <a href="/settings/users/" class="dropdown-item">System users</a>
+                            </li>
+                            <li>
+                                <a href="/settings/user-profiles/" class="dropdown-item">User profiles</a>
+                            </li>
+                            
+                            {% endif %}    
+                           
                             <li>
                                 <a href="/settings/school-classes/" class="dropdown-item">School classes</a>
-                            </li>                         
+                            </li>                                                   
                            
                             {% if user.school_profile.role == "HEADTEACHER" %}
                             <li>
@@ -158,24 +173,17 @@
                             <li><hr class="dropdown-divider"></li>
                             <li><a class="dropdown-item" href="/settings/other-income-categories/">Other income categories</a></li>
                             
-                            {% endif %}
-
-                            {% if user.is_superuser %}
-                            
-                            <li>
-                                <a href="/settings/users/" class="dropdown-item">System users</a>
-                            </li>
-                            <li>
-                                <a href="/settings/user-profiles/" class="dropdown-item">User profiles</a>
-                            </li> 
-                            {% endif %}  
-               
+                            {% endif %}               
                             
                         </ul>
                     </li>
-                   
-
-                     
+                   {% endif %}
+                    
+                    {% if user.is_superuser %}
+                    <li class="nav-item">
+                        <a href="/audit-log/" class="nav-link">Audit log</a>
+                    </li>
+                    {% endif %}
 
                 </ul>
                 <div class="nav-item mb-2 mb-lg-0 me-0">

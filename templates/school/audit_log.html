@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Audit trail | School Manager{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div><h2 class="mb-1">Audit trail</h2><p class="text-muted mb-0">A chronological record of changes made in the school system.</p></div>
+  <span class="badge text-bg-dark">Latest activity first</span>
+</div>
+<div class="card p-3 mb-3">
+<form method="get" class="row g-2 align-items-end">
+  <div class="col-md-4"><label class="form-label">Search</label><input class="form-control" name="q" value="{{ query }}" placeholder="User, record or ID"></div>
+  <div class="col-md-3"><label class="form-label">Action</label><select class="form-select" name="action"><option value="">All actions</option><option value="CREATE" {% if action_filter == "CREATE" %}selected{% endif %}>Created</option><option value="UPDATE" {% if action_filter == "UPDATE" %}selected{% endif %}>Updated</option><option value="DELETE" {% if action_filter == "DELETE" %}selected{% endif %}>Deleted</option></select></div>
+  <div class="col-md-3"><label class="form-label">Record type</label><select class="form-select" name="model"><option value="">All record types</option>{% for name in model_names %}<option value="{{ name }}" {% if model_filter == name %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></div>
+  <div class="col-md-2 d-flex gap-2"><button class="btn btn-primary flex-grow-1">Filter</button><a class="btn btn-outline-secondary" href="{% url 'audit_log' %}">Clear</a></div>
+</form>
+</div>
+<div class="card p-3">
+<div class="table-responsive"><table class="table table-hover align-middle mb-0">
+<thead><tr><th>Date & time</th><th>User</th><th>Action</th><th>Record</th><th>Changes</th><th>IP address</th></tr></thead>
+<tbody>
+{% for entry in page_obj %}
+<tr>
+<td class="text-nowrap">{{ entry.timestamp|date:"d M Y, H:i:s" }}</td>
+<td>{{ entry.actor_username|default:"System" }}</td>
+<td>{% if entry.action == "CREATE" %}<span class="badge text-bg-success">Created</span>{% elif entry.action == "UPDATE" %}<span class="badge text-bg-primary">Updated</span>{% else %}<span class="badge text-bg-danger">Deleted</span>{% endif %}</td>
+<td><div class="fw-semibold">{{ entry.model_name }}</div><small class="text-muted">{{ entry.object_repr }}{% if entry.object_id %} · #{{ entry.object_id }}{% endif %}</small></td>
+<td><details><summary class="text-primary">View details</summary><div class="small mt-2" style="min-width:260px;max-width:480px">{% for field, values in entry.changes.items %}<div class="border-bottom py-1"><strong>{{ field|title }}</strong><br>{% if values.old != None %}<span class="text-danger">Old: {{ values.old }}</span><br>{% endif %}{% if values.new != None %}<span class="text-success">New: {{ values.new }}</span>{% endif %}</div>{% empty %}<span class="text-muted">No field details recorded.</span>{% endfor %}</div></details></td>
+<td class="text-muted">{{ entry.ip_address|default:"—" }}</td>
+</tr>
+{% empty %}<tr><td colspan="6" class="text-center text-muted py-4">No audit entries match these filters.</td></tr>{% endfor %}
+</tbody></table></div>
+<div class="d-flex justify-content-between align-items-center mt-3"><small class="text-muted">{{ page_obj.paginator.count }} matching event(s)</small><nav><ul class="pagination pagination-sm mb-0">{% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?q={{ query|urlencode }}&action={{ action_filter|urlencode }}&model={{ model_filter|urlencode }}&page={{ page_obj.previous_page_number }}">Previous</a></li>{% endif %}<li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>{% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?q={{ query|urlencode }}&action={{ action_filter|urlencode }}&model={{ model_filter|urlencode }}&page={{ page_obj.next_page_number }}">Next</a></li>{% endif %}</ul></nav></div>
+</div>
+<div class="alert alert-info mt-3 small">Audit entries are intended as read-only records. Passwords and password hashes are excluded. For stronger tamper resistance in production, restrict database/server access and maintain off-site backups.</div>
+{% endblock %}

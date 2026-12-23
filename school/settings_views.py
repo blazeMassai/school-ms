@@ -83,7 +83,7 @@ def _field_value(obj, path):
     return value
 
 
-@role_required("HEADTEACHER")
+@role_required("HEADTEACHER", "BURSAR")
 def settings_home(request):
     sections = [
         ("school-classes", "School classes", "Manage classes and annual fee rates."),
@@ -99,7 +99,7 @@ def settings_home(request):
     return render(request, "school/settings/home.html", {"sections": sections})
 
 
-@role_required("HEADTEACHER")
+@role_required("HEADTEACHER", "BURSAR")
 def settings_list(request, model_key):
     config = _get_config(model_key)
     if not config:
@@ -118,7 +118,7 @@ def settings_list(request, model_key):
     })
 
 
-@role_required("HEADTEACHER")
+@role_required("HEADTEACHER", "BURSAR")
 def settings_create(request, model_key):
     config = _get_config(model_key)
     if not config:
@@ -134,7 +134,7 @@ def settings_create(request, model_key):
     })
 
 
-@role_required("HEADTEACHER")
+@role_required("HEADTEACHER", "BURSAR")
 def settings_update(request, model_key, pk):
     config = _get_config(model_key)
     if not config:

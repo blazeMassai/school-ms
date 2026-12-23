@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Student Profile — {{ student }}{% endblock %}
+{% block title %}| Student Profile — {{ student }}{% endblock %}
 {% block content %}
 <nav aria-label="breadcrumb" class="my-4">
     <ol class="breadcrumb">
@@ -54,27 +54,124 @@
   {% if show_fees %}
   <div class="tab-pane fade" id="fees-pane" role="tabpanel" aria-labelledby="fees-tab" tabindex="0">
     <div class="row g-3 mb-4">
-      <div class="col-md-4"><div class="p-3 bg-light rounded"><div class="small text-muted">Total charged (TSh)</div><div class="fs-5 fw-bold">{{ total_due|floatformat:2 }}</div></div></div>
-      <div class="col-md-4"><div class="p-3 bg-light rounded"><div class="small text-muted">Total paid (TSh)</div><div class="fs-5 fw-bold text-success">{{ total_paid|floatformat:2 }}</div></div></div>
-      <div class="col-md-4"><div class="p-3 bg-light rounded"><div class="small text-muted">Total outstanding (TSh)</div><div class="fs-5 fw-bold text-danger">{{ total_balance|floatformat:2 }}</div></div></div>
+      <div class="col-md-4">
+        <div class="p-3 bg-light rounded"><div class="small text-muted">
+          Total charged (TSh)
+        </div>
+        <div class="fs-5 fw-bold">
+          {{ total_due|floatformat:2 }}
+        </div>
+      </div>
+    </div>
+      <div class="col-md-4">
+        <div class="p-3 bg-light rounded">
+          <div class="small text-muted">
+            Total paid (TSh)
+          </div>
+          <div class="fs-5 fw-bold text-success">
+            {{ total_paid|floatformat:2 }}
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4"><div class="p-3 bg-light rounded">
+        <div class="small text-muted">
+          Total outstanding (TSh)
+        </div>
+        <div class="fs-5 fw-bold text-danger">
+          {{ total_balance|floatformat:2 }}
+        </div>
+      </div>
+    </div>
     </div>
     {% for charge in charges %}
       <div class="border rounded p-3 mb-3">
-        <div class="d-flex flex-wrap justify-content-between gap-2 mb-2"><h6 class="mb-0">Academic year {{ charge.academic_year }}</h6><span class="badge {% if charge.balance <= 0 %}bg-success{% else %}bg-warning text-dark{% endif %}">{% if charge.balance <= 0 %}Fully paid{% else %}Balance outstanding{% endif %}</span></div>
-        <div class="row small mb-3"><div class="col-md-4">Annual fee: <strong>{{ charge.amount_due|floatformat:2 }}</strong></div><div class="col-md-4">Paid: <strong class="text-success">{{ charge.amount_paid|floatformat:2 }}</strong></div><div class="col-md-4">Balance: <strong class="text-danger">{{ charge.balance|floatformat:2 }}</strong></div></div>
-        <div class="table-responsive"><table class="table table-sm table-striped align-middle mb-0"><thead><tr><th>Payment date</th><th>Amount (TSh)</th><th>Method</th><th>Receipt / Reference</th><th>Received by</th><th>Notes</th></tr></thead><tbody>
-          {% for payment in charge.payment_history %}<tr><td>{{ payment.payment_date|date:"d M Y" }}</td><td>{{ payment.amount|floatformat:2 }}</td><td>{{ payment.method }}</td><td>{{ payment.reference|default:"—" }}</td><td>{{ payment.received_by|default:"—" }}</td><td>{{ payment.notes|default:"—" }}</td></tr>{% empty %}<tr><td colspan="6" class="text-muted">No payments recorded for this year.</td></tr>{% endfor %}
-        </tbody></table></div>
+        <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+          <h6 class="mb-0">Academic year {{ charge.academic_year }}</h6>
+          <span class="badge {% if charge.balance <= 0 %}bg-success{% else %}bg-warning text-dark{% endif %}">
+            {% if charge.balance <= 0 %}Fully paid{% else %}Balance outstanding{% endif %}
+          </span>
+        </div>
+        <div class="row small mb-3">
+          <div class="col-md-4">
+            Annual fee: <strong>{{ charge.amount_due|floatformat:2 }}</strong>
+          </div>
+          <div class="col-md-4">
+            Paid: <strong class="text-success">{{ charge.amount_paid|floatformat:2 }}</strong>
+          </div>
+          <div class="col-md-4">Balance: <strong class="text-danger">{{ charge.balance|floatformat:2 }}</strong></div></div>
+        <div class="table-responsive">
+          <table class="table table-sm table-striped align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Payment date</th>
+                <th>Amount (TSh)</th>
+                <th>Method</th>
+                <th>Receipt / Reference</th>
+                <th>Received by</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+          {% for payment in charge.payment_history %}
+          <tr>
+            <td>{{ payment.payment_date|date:"d M Y" }}</td>
+            <td>{{ payment.amount|floatformat:2 }}</td>
+            <td>{{ payment.method }}</td>
+            <td>{{ payment.reference|default:"—" }}</td>
+            <td>{{ payment.received_by|default:"—" }}</td>
+            <td>{{ payment.notes|default:"—" }}</td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="6" class="text-muted">No payments recorded for this year.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
       </div>
-    {% empty %}<div class="alert alert-info mb-0">No school fee accounts have been created for this student yet.</div>{% endfor %}
+    {% empty %}
+    <div class="alert alert-info mb-0">
+      No school fee accounts have been created for this student yet.
+    </div>
+    {% endfor %}
   </div>
   {% endif %}
 
   <div class="tab-pane fade" id="results-pane" role="tabpanel" aria-labelledby="results-tab" tabindex="0">
-    <div class="d-flex justify-content-between align-items-center mb-3"><h5 class="mb-0">Examination history</h5><span class="text-muted small">Overall average: {% if result_average != None %}{{ result_average|floatformat:2 }}%{% else %}—{% endif %}</span></div>
-    <div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>Academic year</th><th>Examination</th><th>Term</th><th>Subject</th><th>Marks</th><th>Grade</th><th>Remarks</th></tr></thead><tbody>
-      {% for result in results %}<tr><td>{{ result.examination.academic_year }}</td><td>{{ result.examination.name }}</td><td>{{ result.examination.get_term_display }}</td><td>{{ result.subject }}</td><td>{{ result.marks|floatformat:2 }}</td><td><span class="badge bg-primary">{{ result.grade }}</span></td><td>{{ result.remarks|default:"—" }}</td></tr>{% empty %}<tr><td colspan="7" class="text-muted">No examination results have been recorded for this student.</td></tr>{% endfor %}
-    </tbody></table></div>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="mb-0">Examination history</h5>
+      <span class="text-muted small">Overall average: {% if result_average != None %}{{ result_average|floatformat:2 }}%{% else %}—{% endif %}</span>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+          <thead>
+            <tr>
+              <th>Academic year</th>
+              <th>Examination</th>
+              <th>Term</th>
+              <th>Subject</th>
+              <th>Marks</th>
+              <th>Grade</th>
+              <th>Remarks</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for result in results %}
+            <tr>
+              <td>{{ result.examination.academic_year }}</td>
+              <td>{{ result.examination.name }}</td>
+              <td>{{ result.examination.get_term_display }}</td>
+              <td>{{ result.subject }}</td>
+              <td>{{ result.marks|floatformat:2 }}</td>
+              <td><span class="badge bg-primary">{{ result.grade }}</span></td>
+              <td>{{ result.remarks|default:"—" }}</td>
+            </tr>{% empty %}<tr>
+              <td colspan="7" class="text-muted">No examination results have been recorded for this student.</td>
+            </tr>{% endfor %}
+          </tbody>
+      </table>
+    </div>
   </div>
 </div>
 {% endblock %}

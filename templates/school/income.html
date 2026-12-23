@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 
+{% block title %} | Other income{% endblock %}
+
 {% load humanize %}
 
 {% block content %}
@@ -16,7 +18,9 @@
         <h2>Other school income</h2>
         <p class="text-muted">Record income apart from student school fees.</p>
     </div>
-    <a class="btn btn-primary" href="/income/add/">+ Record income</a>
+    <div>
+        <a class="btn btn-tertiary" href="/income/add/">+ Record income</a>
+    </div>
 </div>
 
 <div class="card p-3 mb-3">

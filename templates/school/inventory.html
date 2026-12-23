@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 
+{% block title %} | Inventory{% endblock %}
+
 {% load humanize %}
 
 {% block content %}
@@ -81,10 +83,7 @@
                 </td>
                 <td><a href="/inventory/{{ item.id }}/movements/">History</a></td>
             </tr>
-            {% empty %}
-            <tr>
-                <td colspan="10">No inventory items found. Add an inventory category in Administration, then register an item.</td>
-            </tr>
+            
             {% endfor %}
         </tbody>
     </table>

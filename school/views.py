@@ -86,7 +86,7 @@ def parent_dashboard(request):
         children.append({"student": student, "fees": student.fee_charges.select_related("academic_year").all(), "results": student.results.select_related("examination", "subject").order_by("-examination__date")[:20]})
     return render(request, "school/parent_dashboard.html", {"children": children})
 
-@role_required("HEADTEACHER", "TEACHER","MANAGER")
+@role_required("HEADTEACHER", "TEACHER","MANAGER", "BURSAR")
 def student_list(request):
     students = Student.objects.select_related("school_class").all()
     profile = getattr(request.user, "school_profile", None)

@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 
+{% block title %} | Student list{% endblock %}
 
 {% block content %}
 
@@ -12,7 +13,9 @@
 
 <div class="d-flex justify-content-between mb-3">
     <h2>Students</h2>
-    <a class="btn btn-tertiary" href="/students/add/">+ Register student</a>
+    <div>
+        <a class="btn btn-tertiary" href="/students/add/">+ Register student</a>
+    </div>
 </div>
 <form class="row g-2 mb-3">
     <div class="col-md-4">
