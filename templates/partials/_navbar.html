@@ -145,13 +145,13 @@
                            
                             <li>
                                 <a href="/settings/school-classes/" class="dropdown-item">School classes</a>
-                            </li>                                                   
-                           
-                            {% if user.school_profile.role == "HEADTEACHER" %}
+                            </li>  
                             <li>
                                 <a class="dropdown-item" href="/settings/academic-years/">Academic years</a>
-                            </li>
-                            
+                            </li>                                                 
+                           
+                            {% if user.school_profile.role == "HEADTEACHER" %}
+                                                       
                             <li>
                                 <a class="dropdown-item" href="/settings/examinations/" class="nav-link">Examinations</a>
                             </li>
